@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent Yönetim Paneli</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+        
+        .stats-bar {
+            background: #f8f9fa;
+            padding: 20px;
+            display: flex;
+            justify-content: space-around;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .stat-label {
+            color: #6c757d;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .agents-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .agent-card {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .agent-card:hover {
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+        
+        .agent-card.offline {
+            opacity: 0.6;
+            border-color: #dc3545;
+        }
+        
+        .agent-card.online {
+            border-color: #28a745;
+        }
+        
+        .agent-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .agent-name {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+        
+        .status-online {
+            background: #28a745;
+            color: white;
+        }
+        
+        .status-offline {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .agent-info {
+            margin: 10px 0;
+            font-size: 0.9em;
+            color: #6c757d;
+        }
+        
+        .progress-bar {
+            background: #e9ecef;
+            border-radius: 10px;
+            height: 20px;
+            margin: 10px 0;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.75em;
+            font-weight: bold;
+        }
+        
+        .progress-cpu {
+            background: linear-gradient(90deg, #28a745, #ffc107, #dc3545);
+        }
+        
+        .progress-memory {
+            background: linear-gradient(90deg, #17a2b8, #007bff, #6f42c1);
+        }
+        
+        .progress-disk {
+            background: linear-gradient(90deg, #20c997, #fd7e14, #e83e8c);
+        }
+        
+        .command-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e9ecef;
+        }
+        
+        .command-input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .command-input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #c82333;
+        }
+        
+        .btn-warning {
+            background: #ffc107;
+            color: #333;
+        }
+        
+        .btn-warning:hover {
+            background: #e0a800;
+        }
+        
+        .quick-commands {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 10px;
+        }
+        
+        .btn-small {
+            padding: 5px 10px;
+            font-size: 0.8em;
+        }
+        
+        .command-result {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 4px;
+            font-size: 0.85em;
+            display: none;
+        }
+        
+        .command-result.show {
+            display: block;
+        }
+        
+        .command-result.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .command-result.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .refresh-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 1.5em;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .refresh-btn:hover {
+            transform: rotate(180deg);
+            background: #5568d3;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🖥️ Agent Yönetim Paneli</h1>
+            <p>Sanal Bilgisayar Yönetim Sistemi</p>
+        </div>
+        
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-value" id="total-agents">0</div>
+                <div class="stat-label">Toplam Agent</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="online-agents">0</div>
+                <div class="stat-label">Online Agent</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="offline-agents">0</div>
+                <div class="stat-label">Offline Agent</div>
+            </div>
+        </div>
+        
+        <div class="content">
+            <div id="agents-container">
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>Agent'lar yükleniyor...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <button class="refresh-btn" onclick="loadAgents()" title="Yenile">🔄</button>
+    
+    <script>
+        function formatBytes(bytes) {
+            if (bytes === 0) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+        }
+        
+        function formatTime(isoString) {
+            const date = new Date(isoString);
+            const now = new Date();
+            const diff = Math.floor((now - date) / 1000);
+            
+            if (diff < 60) return `${diff} saniye önce`;
+            if (diff < 3600) return `${Math.floor(diff / 60)} dakika önce`;
+            if (diff < 86400) return `${Math.floor(diff / 3600)} saat önce`;
+            return date.toLocaleString('tr-TR');
+        }
+        
+        function createAgentCard(agent) {
+            const statusClass = agent.is_online ? 'online' : 'offline';
+            const statusBadge = agent.is_online 
+                ? '<span class="status-badge status-online">ONLINE</span>'
+                : '<span class="status-badge status-offline">OFFLINE</span>';
+            
+            return `
+                <div class="agent-card ${statusClass}">
+                    <div class="agent-header">
+                        <div class="agent-name">${agent.hostname}</div>
+                        ${statusBadge}
+                    </div>
+                    
+                    <div class="agent-info">
+                        <strong>IP:</strong> ${agent.ip_address}<br>
+                        <strong>Son Görülme:</strong> ${formatTime(agent.last_seen)}
+                    </div>
+                    
+                    <div style="margin-top: 15px;">
+                        <div style="display: flex; justify-content: space-between; font-size: 0.85em; margin-bottom: 5px;">
+                            <span>CPU Kullanımı</span>
+                            <span><strong>${agent.cpu_percent.toFixed(1)}%</strong></span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill progress-cpu" style="width: ${agent.cpu_percent}%">
+                                ${agent.cpu_percent > 10 ? agent.cpu_percent.toFixed(1) + '%' : ''}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 15px;">
+                        <div style="display: flex; justify-content: space-between; font-size: 0.85em; margin-bottom: 5px;">
+                            <span>RAM Kullanımı</span>
+                            <span><strong>${agent.memory_percent.toFixed(1)}%</strong></span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill progress-memory" style="width: ${agent.memory_percent}%">
+                                ${agent.memory_percent > 10 ? agent.memory_percent.toFixed(1) + '%' : ''}
+                            </div>
+                        </div>
+                        <div style="font-size: 0.8em; color: #6c757d; margin-top: 5px;">
+                            ${formatBytes(agent.memory_used_mb * 1024 * 1024)} / ${formatBytes(agent.memory_total_mb * 1024 * 1024)}
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 15px;">
+                        <div style="display: flex; justify-content: space-between; font-size: 0.85em; margin-bottom: 5px;">
+                            <span>Disk Kullanımı</span>
+                            <span><strong>${agent.disk_percent.toFixed(1)}%</strong></span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill progress-disk" style="width: ${agent.disk_percent}%">
+                                ${agent.disk_percent > 10 ? agent.disk_percent.toFixed(1) + '%' : ''}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    ${agent.is_online ? `
+                    <div class="command-section">
+                        <div class="command-input-group">
+                            <input type="text" class="command-input" id="cmd-${agent.hostname}" 
+                                   placeholder="Komut girin (örn: start:notepad.exe)">
+                            <button class="btn btn-primary" onclick="sendCommand('${agent.hostname}')">
+                                Gönder
+                            </button>
+                        </div>
+                        
+                        <div class="quick-commands">
+                            <button class="btn btn-small btn-primary" onclick="quickCommand('${agent.hostname}', 'start:notepad.exe')">
+                                Notepad Aç
+                            </button>
+                            <button class="btn btn-small btn-primary" onclick="quickCommand('${agent.hostname}', 'start:calc.exe')">
+                                Hesap Makinesi
+                            </button>
+                            <button class="btn btn-small btn-warning" onclick="quickCommand('${agent.hostname}', 'kill:notepad.exe')">
+                                Notepad Kapat
+                            </button>
+                            <button class="btn btn-small btn-danger" onclick="quickCommand('${agent.hostname}', 'restart')">
+                                Yeniden Başlat
+                            </button>
+                        </div>
+                        
+                        <div class="command-result" id="result-${agent.hostname}"></div>
+                    </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+        
+        function sendCommand(hostname) {
+            const input = document.getElementById(`cmd-${hostname}`);
+            const command = input.value.trim();
+            
+            if (!command) {
+                alert('Lütfen bir komut girin!');
+                return;
+            }
+            
+            const resultDiv = document.getElementById(`result-${hostname}`);
+            resultDiv.className = 'command-result';
+            resultDiv.textContent = 'Komut gönderiliyor...';
+            resultDiv.classList.add('show');
+            
+            fetch(`/api/agent/${hostname}/command`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ command: command })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    resultDiv.className = 'command-result success show';
+                    resultDiv.textContent = 'Sonuç: ' + JSON.stringify(data.result, null, 2);
+                } else {
+                    resultDiv.className = 'command-result error show';
+                    resultDiv.textContent = 'Hata: ' + (data.error || 'Bilinmeyen hata');
+                }
+            })
+            .catch(error => {
+                resultDiv.className = 'command-result error show';
+                resultDiv.textContent = 'Hata: ' + error.message;
+            });
+            
+            input.value = '';
+        }
+        
+        function quickCommand(hostname, command) {
+            document.getElementById(`cmd-${hostname}`).value = command;
+            sendCommand(hostname);
+        }
+        
+        function loadAgents() {
+            fetch('/api/agents')
+                .then(response => response.json())
+                .then(data => {
+                    const container = document.getElementById('agents-container');
+                    
+                    if (data.agents.length === 0) {
+                        container.innerHTML = '<div class="loading"><p>Henüz agent bağlı değil. Agent\'ları başlatın ve birkaç saniye bekleyin.</p></div>';
+                    } else {
+                        container.innerHTML = data.agents.map(agent => createAgentCard(agent)).join('');
+                    }
+                    
+                    // İstatistikleri güncelle
+                    document.getElementById('total-agents').textContent = data.count;
+                    const onlineCount = data.agents.filter(a => a.is_online).length;
+                    const offlineCount = data.count - onlineCount;
+                    document.getElementById('online-agents').textContent = onlineCount;
+                    document.getElementById('offline-agents').textContent = offlineCount;
+                })
+                .catch(error => {
+                    console.error('Hata:', error);
+                    document.getElementById('agents-container').innerHTML = 
+                        '<div class="loading"><p style="color: red;">Agent\'lar yüklenirken hata oluştu.</p></div>';
+                });
+        }
+        
+        // Sayfa yüklendiğinde ve her 5 saniyede bir agent'ları yükle
+        loadAgents();
+        setInterval(loadAgents, 5000);
+    </script>
+</body>
+</html>
+
